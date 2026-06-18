@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ApplyPilot AI — Job Application Tracker</title>
+<meta name="description" content="ApplyPilot AI — an AI-assisted job application tracker for organizing your job search pipeline, with automatic job-posting analysis and resume recommendations.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a0c04" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong>ApplyPilot AI</strong>
+        <span>v2.0 · local-first</span>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <span class="nav-label">Workspace</span>
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="applications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></svg>
+        Applications
+      </button>
+    </nav>
+
+    <nav class="nav-group">
+      <span class="nav-label">Resume Library</span>
+      <button class="nav-item" data-view="resumes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Manage Resumes
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="data-note">Texas Tech CS · Class of 2026. All data stays in this browser via localStorage — nothing is sent anywhere.</div>
+      <button class="theme-toggle" id="themeToggle">
+        <span id="themeLabel">Dark mode</span>
+        <span class="toggle-switch"></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="mobile-topbar">
+      <button class="icon-btn" id="hamburgerBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand"><div class="brand-mark" style="width:28px;height:28px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#1a0c04" stroke-width="2.4"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><strong style="font-family:var(--font-display);font-size:14px;">ApplyPilot AI</strong></div>
+      <div style="width:38px;"></div>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 id="headerTitle">Application Pipeline</h1>
+        <p id="headerSub">Track every application from wishlist to offer.</p>
+      </div>
+      <div class="header-actions" id="dashboardHeaderActions">
+        <button class="btn btn-violet" id="quickAddBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+          Quick Add Job
+        </button>
+        <button class="btn btn-primary" id="addAppBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Application
+        </button>
+      </div>
+    </div>
+
+    <div id="viewDashboard">
+    <!-- Primary stat cards -->
+    <div class="stats-grid">
+      <div class="stat-card c-total">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">Total Applications</div>
+      </div>
+      <div class="stat-card c-wishlist">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.5 6.5L21 9l-5 4.5 1.5 7-5.5-3.8L6.5 20.5l1.5-7L3 9l6.5-.5z"/></svg></div>
+        <div class="stat-value" id="statWishlist">0</div>
+        <div class="stat-label">Wishlist</div>
+      </div>
+      <div class="stat-card c-applied">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg></div>
+        <div class="stat-value" id="statApplied">0</div>
+        <div class="stat-label">Applied</div>
+      </div>
+      <div class="stat-card c-interviews">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+        <div class="stat-value" id="statInterviews">0</div>
+        <div class="stat-label">Interviews</div>
+      </div>
+      <div class="stat-card c-offers">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.5 6.5L21 9l-5 4.5 1.5 7-5.5-3.8L6.5 20.5l1.5-7L3 9l6.5-.5z"/></svg></div>
+        <div class="stat-value" id="statOffers">0</div>
+        <div class="stat-label">Offers</div>
+      </div>
+      <div class="stat-card c-rejected">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
+        <div class="stat-value" id="statRejected">0</div>
+        <div class="stat-label">Rejections</div>
+      </div>
+    </div>
+
+    <!-- Secondary analytics: active pipeline + response rate -->
+    <div class="stats-grid secondary">
+      <div class="stat-card c-active">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <div class="stat-value" id="statActive">0</div>
+        <div class="stat-label">Active Applications</div>
+      </div>
+      <div class="stat-card c-response">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <div class="stat-value" id="statResponse">0%</div>
+        <div class="stat-label">Response Rate</div>
+      </div>
+    </div>
+
+    <!-- Resume Type analytics -->
+    <div class="resume-analytics-section">
+      <div class="section-label">
+        <h2>Performance by Resume Type</h2>
+        <span>applications, interview rate &amp; offer rate per resume category</span>
+      </div>
+      <div class="resume-analytics-grid" id="resumeAnalyticsGrid"></div>
+    </div>
+
+    <!-- Pipeline strip -->
+    <div class="pipeline-section">
+      <div class="section-label">
+        <h2>Pipeline by Stage</h2>
+        <span id="pipelineHint">click a stage to filter</span>
+      </div>
+      <div class="pipeline-track" id="pipelineTrack"></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search company, title, or location…">
+      </div>
+      <select class="select-control" id="statusFilter">
+        <option value="all">All statuses</option>
+      </select>
+      <select class="select-control" id="sortSelect">
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="company-asc">Company A–Z</option>
+        <option value="company-desc">Company Z–A</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Location</th>
+              <th class="sortable" id="thDate">Date Applied <span class="sort-ind">↓</span></th>
+              <th>Status</th>
+              <th>Resume Used</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="app-card-list" id="cardList"></div>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg></div>
+        <h3 id="emptyTitle">No applications yet</h3>
+        <p id="emptyMsg">Start tracking your job search — use Quick Add Job to paste a posting, or add one manually.</p>
+        <button class="btn btn-primary" id="emptyAddBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Application
+        </button>
+      </div>
+    </div>
+    </div><!-- /viewDashboard -->
+
+    <!-- ============ RESUME MANAGER VIEW ============ -->
+    <div id="viewResumes" style="display:none;">
+      <div class="resume-manager-toolbar">
+        <p class="resume-manager-hint">Upload PDF or DOCX resumes, tag each with a type, and select them from the "Resume Used" field on any application. Files are stored locally in your browser only.</p>
+        <button class="btn btn-primary" id="uploadResumeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload Resume
+        </button>
+      </div>
+      <input type="file" id="resumeFileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;" multiple>
+
+      <div class="resume-grid" id="resumeGrid"></div>
+
+      <div class="empty-state" id="resumeEmptyState" style="display:none;">
+        <div class="ill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3>No resumes uploaded yet</h3>
+        <p>Upload your PDF or DOCX resume versions so you can attach them to applications and track performance by resume type.</p>
+        <button class="btn btn-primary" id="resumeEmptyUploadBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload Resume
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ QUICK ADD JOB MODAL ============ -->
+<div class="modal-overlay" id="quickAddOverlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <div>
+        <h2>Quick Add Job</h2>
+        <div class="modal-sub">Paste a posting and ApplyPilot AI will fill in the details.</div>
+      </div>
+      <button class="modal-close" id="quickAddClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="qa-tabs">
+        <button class="qa-tab active" data-tab="url" id="qaTabUrl">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5"/></svg>
+          Paste Job URL
+        </button>
+        <button class="qa-tab" data-tab="desc" id="qaTabDesc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg>
+          Paste Job Description
+        </button>
+      </div>
+
+      <!-- URL panel -->
+      <div class="qa-panel active" id="qaPanelUrl">
+        <div class="form-field">
+          <label for="qaUrlInput">Job posting URL</label>
+          <div class="qa-url-row">
+            <input type="url" id="qaUrlInput" placeholder="https://company.com/careers/job/12345">
+          </div>
+          <span class="field-hint">We'll save this as the Job Link and pre-fill the company name from the domain. Most job sites block automated reading of their pages, so paste the full description below for full AI analysis.</span>
+        </div>
+        <div class="qa-divider">then</div>
+        <div class="form-field">
+          <label for="qaUrlDescription">Paste the job description (recommended)</label>
+          <textarea id="qaUrlDescription" style="min-height:140px;" placeholder="Paste the full job posting text here so ApplyPilot AI can extract the role details and required skills…"></textarea>
+        </div>
+        <div class="qa-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span>Browsers can't fetch most job pages directly due to cross-origin restrictions, so the URL alone won't carry full details. Pasting the description gives you the complete AI analysis below.</span>
+        </div>
+      </div>
+
+      <!-- Description panel -->
+      <div class="qa-panel" id="qaPanelDesc">
+        <div class="form-field">
+          <label for="qaDescInput">Paste the full job description</label>
+          <textarea id="qaDescInput" style="min-height:220px;" placeholder="Paste the entire job posting here, including the company name, title, location, and responsibilities/requirements sections…"></textarea>
+          <span class="field-hint">The more of the original posting you include, the more accurate the extraction.</span>
+        </div>
+      </div>
+
+      <button class="btn btn-violet btn-block" id="qaExtractBtn" style="margin-top:16px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+        Extract Job Details
+      </button>
+
+      <!-- Extraction preview / editable fields -->
+      <div class="qa-preview" id="qaPreview">
+        <div class="qa-preview-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Extracted details — review and edit before saving
+        </div>
+        <div class="qa-preview-grid">
+          <div class="qa-preview-field">
+            <label for="qaCompany">Company</label>
+            <input type="text" id="qaCompany" placeholder="Company name">
+          </div>
+          <div class="qa-preview-field">
+            <label for="qaTitle">Job Title</label>
+            <input type="text" id="qaTitle" placeholder="Job title">
+          </div>
+          <div class="qa-preview-field">
+            <label for="qaLocation">Location</label>
+            <input type="text" id="qaLocation" placeholder="City, State / Remote">
+          </div>
+          <div class="qa-preview-field">
+            <label for="qaDate">Date Applied</label>
+            <input type="date" id="qaDate">
+          </div>
+          <div class="qa-preview-field">
+            <label for="qaStatus">Status</label>
+            <select id="qaStatus"></select>
+          </div>
+          <div class="qa-preview-field">
+            <label for="qaResume">Resume Used</label>
+            <select id="qaResume">
+              <option value="">— Not set —</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ai-box" style="margin-top:4px;">
+          <div class="ai-box-head">
+            <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg> AI Analysis</span>
+          </div>
+          <div id="qaAiContent"></div>
+        </div>
+      </div>
+
+      <div class="qa-empty-hint" id="qaEmptyHint">Paste a posting above, then click "Extract Job Details" to preview before saving.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="quickAddCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="quickAddSaveBtn" disabled>Save Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADD/EDIT MODAL ============ -->
+<div class="modal-overlay" id="formModalOverlay">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h2 id="formModalTitle">Add Application</h2>
+      <button class="modal-close" id="formModalClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="appForm">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="fCompany">Company *</label>
+            <input type="text" id="fCompany" required placeholder="e.g. Stripe">
+          </div>
+          <div class="form-field">
+            <label for="fTitle">Job Title *</label>
+            <input type="text" id="fTitle" required placeholder="e.g. Software Engineer I">
+          </div>
+          <div class="form-field full">
+            <label for="fLink">Job Link</label>
+            <input type="url" id="fLink" placeholder="https://...">
+          </div>
+          <div class="form-field">
+            <label for="fLocation">Location</label>
+            <input type="text" id="fLocation" placeholder="e.g. Austin, TX / Remote">
+          </div>
+          <div class="form-field">
+            <label for="fDate">Date Applied</label>
+            <input type="date" id="fDate">
+          </div>
+          <div class="form-field">
+            <label for="fStatus">Status</label>
+            <select id="fStatus"></select>
+          </div>
+          <div class="form-field">
+            <label for="fResume">Resume Used</label>
+            <select id="fResume">
+              <option value="">— Not set —</option>
+            </select>
+            <span class="field-hint" id="fResumeHint"></span>
+          </div>
+          <div class="form-field full">
+            <label for="fNotes">Notes</label>
+            <textarea id="fNotes" placeholder="Referral from..., recruiter contact, interview prep notes, etc."></textarea>
+          </div>
+          <div class="form-field full">
+            <label for="fDescription">Job Description (paste here for AI analysis)</label>
+            <textarea id="fDescription" placeholder="Paste the full job posting text here, then click 'Analyze with AI' below." style="min-height:110px;"></textarea>
+            <span class="field-hint">Optional — powers the job summary, skill extraction, and resume suggestion below.</span>
+          </div>
+        </div>
+
+        <div class="ai-box">
+          <div class="ai-box-head">
+            <span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg> AI Job Analysis</span>
+            <button type="button" class="btn btn-ghost" id="analyzeBtn" style="padding:7px 12px;font-size:12.5px;">Analyze with AI</button>
+          </div>
+          <div id="aiContent">
+            <div class="ai-empty">Paste a job description above and click "Analyze with AI" to get a summary, extracted skills, and a resume recommendation.</div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="formCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="formSaveBtn">Save Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VIEW AI INSIGHTS MODAL ============ -->
+<div class="modal-overlay" id="aiViewOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="aiViewTitle">AI Insights</h2>
+      <button class="modal-close" id="aiViewClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="aiViewBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="aiViewCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM DELETE MODAL ============ -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h2>Delete application?</h2>
+      <button class="modal-close" id="confirmClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text" id="confirmText">This will permanently remove this application and its AI insights. This can't be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+      <button class="btn" id="confirmDeleteBtn" style="background:var(--rose);border:none;color:#2a0a10;">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- ============ SAVE UPLOADED RESUME MODAL ============ -->
+<div class="modal-overlay" id="resumeSaveOverlay">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h2>Save Resume</h2>
+      <button class="modal-close" id="resumeSaveClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="resumeSaveForm">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="rsFileLabel">File</label>
+            <div class="resume-file-chip" id="rsFileLabel">—</div>
+          </div>
+          <div class="form-field full">
+            <label for="rsName">Resume Name *</label>
+            <input type="text" id="rsName" required placeholder="e.g. SWE Resume — Backend Focus">
+          </div>
+          <div class="form-field full">
+            <label for="rsType">Resume Type *</label>
+            <select id="rsType" required>
+              <option value="">— Select a type —</option>
+              <option value="Software Engineer">Software Engineer</option>
+              <option value="Software Developer">Software Developer</option>
+              <option value="Frontend Engineer">Frontend Engineer</option>
+              <option value="Data Science">Data Science</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="resumeSaveCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="resumeSaveBtn">Save Resume</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RENAME RESUME MODAL ============ -->
+<div class="modal-overlay" id="resumeRenameOverlay">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h2>Rename Resume</h2>
+      <button class="modal-close" id="resumeRenameClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="renameNameInput">Resume Name *</label>
+          <input type="text" id="renameNameInput" required>
+        </div>
+        <div class="form-field full">
+          <label for="renameTypeInput">Resume Type *</label>
+          <select id="renameTypeInput">
+            <option value="Software Engineer">Software Engineer</option>
+            <option value="Software Developer">Software Developer</option>
+            <option value="Frontend Engineer">Frontend Engineer</option>
+            <option value="Data Science">Data Science</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="resumeRenameCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="resumeRenameSaveBtn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VIEW RESUME MODAL ============ -->
+<div class="modal-overlay" id="resumeViewOverlay">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-header">
+      <h2 id="resumeViewTitle">Resume</h2>
+      <button class="modal-close" id="resumeViewClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="resumeViewBody" style="padding:0;"></div>
+    <div class="modal-footer">
+      <a class="btn btn-ghost" id="resumeViewDownloadBtn" download>Download</a>
+      <button class="btn btn-primary" id="resumeViewCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM DELETE RESUME MODAL ============ -->
+<div class="modal-overlay" id="resumeDeleteOverlay">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h2>Delete resume?</h2>
+      <button class="modal-close" id="resumeDeleteClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text" id="resumeDeleteText">This will permanently remove this resume file. Applications that used it will keep showing its name, but the file itself can no longer be viewed or downloaded. This can't be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="resumeDeleteCancelBtn">Cancel</button>
+      <button class="btn" id="resumeDeleteConfirmBtn" style="background:var(--rose);border:none;color:#2a0a10;">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
